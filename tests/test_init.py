@@ -106,3 +106,17 @@ async def test_slow_endpoints_are_throttled(
     await coordinator.async_refresh()
     # Only /api/live is fetched again inside the slow endpoints' intervals.
     assert aioclient_mock.call_count == calls + 1
+
+
+async def test_first_refresh_fetches_everything_soon_after_boot(
+    hass: HomeAssistant, mock_device: AiohttpClientMocker, config_entry: MockConfigEntry
+) -> None:
+    """time.monotonic() is small on a freshly booted host."""
+    config_entry.add_to_hass(hass)
+    with patch("custom_components.heatsync.coordinator.time.monotonic", return_value=5.0):
+        assert await hass.config_entries.async_setup(config_entry.entry_id)
+        await hass.async_block_till_done()
+    coordinator = config_entry.runtime_data
+    assert coordinator.system_data
+    assert "daily" in coordinator.extras_data
+    assert "cost" in coordinator.extras_data

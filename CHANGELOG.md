@@ -16,6 +16,8 @@ Needs Home Assistant 2025.2 or newer. Entity IDs and history carry over.
   stayed unknown; it now reads `/api/config`.
 - **No repeat discovery prompts.** A device already set up was offered
   again whenever Home Assistant saw it on the network.
+- **Yesterday sensors available straight after a reboot.** They stayed
+  unavailable for the first hour after the Home Assistant host booted.
 - **Clear errors on failed commands.** A refused command (for example with
   bus writes turned off in HeatSync) now says why, instead of a stack trace.
 - **Cost today** uses the state class Home Assistant expects for money, and

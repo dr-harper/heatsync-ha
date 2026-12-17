@@ -54,9 +54,11 @@ class HeatSyncCoordinator(DataUpdateCoordinator[dict[str, dict[str, Any]]]):
         self.client = client
         self.system_data: dict[str, Any] = {}
         self.extras_data: dict[str, Any] = {}
-        self._last_diag_at = 0.0
-        self._last_extras_at = 0.0
-        self._last_daily_at = 0.0
+        # -inf so the first refresh fetches everything, however recently
+        # the host booted (time.monotonic counts from boot on Linux).
+        self._last_diag_at = float("-inf")
+        self._last_extras_at = float("-inf")
+        self._last_daily_at = float("-inf")
 
     async def _async_update_data(self) -> dict[str, dict[str, Any]]:
         try:
