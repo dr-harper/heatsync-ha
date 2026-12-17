@@ -1,86 +1,103 @@
-"""Binary sensor platform — pump, defrost, fault, compressor."""
+"""Binary sensors: water pump, compressor, fault."""
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
+from typing import Any
 
 from homeassistant.components.binary_sensor import (
     BinarySensorDeviceClass,
     BinarySensorEntity,
     BinarySensorEntityDescription,
 )
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import HeatSyncCoordinator
+from .coordinator import HeatSyncConfigEntry, HeatSyncCoordinator
 from .entity import HeatSyncEntity
 
+PARALLEL_UPDATES = 0
 
-@dataclass(frozen=True)
-class HSBinaryDef:
-    name: str
-    field: str
+
+def _flag(field: str) -> Callable[[dict[str, Any]], bool | None]:
+    def read(device: dict[str, Any]) -> bool | None:
+        value = device.get(field)
+        return bool(value) if value is not None else None
+
+    return read
+
+
+def _fault(device: dict[str, Any]) -> bool | None:
+    code = device.get("errorCode")
+    return bool(code) if code is not None else None
+
+
+@dataclass(frozen=True, kw_only=True)
+class HeatSyncBinarySensorDescription(BinarySensorEntityDescription):
     device_type: str
-    description: BinarySensorEntityDescription
+    is_on_fn: Callable[[dict[str, Any]], bool | None]
 
 
-INDOOR: list[HSBinaryDef] = [
-    HSBinaryDef("Water pump", "pumpOn", "indoor",
-        BinarySensorEntityDescription(key="pumpOn",
-            device_class=BinarySensorDeviceClass.RUNNING)),
-]
-OUTDOOR: list[HSBinaryDef] = [
-    HSBinaryDef("Compressor", "compOn", "outdoor",
-        BinarySensorEntityDescription(key="compOn",
-            device_class=BinarySensorDeviceClass.RUNNING)),
-    HSBinaryDef("Fault", "fault", "outdoor",
-        BinarySensorEntityDescription(key="fault",
-            device_class=BinarySensorDeviceClass.PROBLEM)),
-]
+BINARY_SENSORS: tuple[HeatSyncBinarySensorDescription, ...] = (
+    HeatSyncBinarySensorDescription(
+        key="pumpOn",
+        translation_key="water_pump",
+        device_type="indoor",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        is_on_fn=_flag("pumpOn"),
+    ),
+    HeatSyncBinarySensorDescription(
+        key="compOn",
+        translation_key="compressor",
+        device_type="outdoor",
+        device_class=BinarySensorDeviceClass.RUNNING,
+        is_on_fn=_flag("compOn"),
+    ),
+    HeatSyncBinarySensorDescription(
+        key="fault",
+        translation_key="fault",
+        device_type="outdoor",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        is_on_fn=_fault,
+    ),
+)
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: HeatSyncConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator: HeatSyncCoordinator = entry.runtime_data
-    indoor  = next((a for a, d in coordinator.data.items() if d.get("type") == "indoor"), None)
-    outdoor = next((a for a, d in coordinator.data.items() if d.get("type") == "outdoor"), None)
-
-    entities: list[HeatSyncBinarySensor] = []
-    if indoor:
-        for b in INDOOR:
-            entities.append(HeatSyncBinarySensor(coordinator, indoor, b))
-    if outdoor:
-        for b in OUTDOOR:
-            entities.append(HeatSyncBinarySensor(coordinator, outdoor, b))
-    # Fault is the synthetic errorCode != 0 — derive it client-side since
-    # /api/live exposes errorCode but not a precomputed bool.
+    coordinator = entry.runtime_data
+    entities = [
+        HeatSyncBinarySensor(coordinator, address, description)
+        for description in BINARY_SENSORS
+        if (address := coordinator.first_address(description.device_type))
+    ]
     async_add_entities(entities)
 
 
 class HeatSyncBinarySensor(HeatSyncEntity, BinarySensorEntity):
+    entity_description: HeatSyncBinarySensorDescription
+
     def __init__(
         self,
         coordinator: HeatSyncCoordinator,
         address: str,
-        definition: HSBinaryDef,
+        description: HeatSyncBinarySensorDescription,
     ) -> None:
-        super().__init__(coordinator, address)
-        self._def = definition
-        self.entity_description = definition.description
-        self._attr_name = definition.name
-        self._attr_unique_id = (
-            f"{coordinator.entry.unique_id}_{address}_{definition.field}"
-        )
+        super().__init__(coordinator, address, description.key)
+        self.entity_description = description
 
     @property
     def is_on(self) -> bool | None:
-        v = self.device.get(self._def.field)
-        # The "fault" entity reads errorCode under the hood — derive
-        # a bool from "is it non-zero, non-null".
-        if self._def.field == "fault":
-            ec = self.device.get("errorCode")
-            return bool(ec) and ec != 0
-        return bool(v) if v is not None else None
+        return self.entity_description.is_on_fn(self.device)
+
+    @property
+    def extra_state_attributes(self) -> dict[str, Any] | None:
+        if self.entity_description.key != "fault" or not self.is_on:
+            return None
+        return {
+            "code": self.device.get("errorCode"),
+            "description": self.device.get("errorDescription"),
+        }

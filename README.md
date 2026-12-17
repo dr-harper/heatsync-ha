@@ -36,7 +36,7 @@ All entities sit under a single "HeatSync" device card in HA's UI.
 ## Setup
 
 1. **Generate an API token** in the HeatSync device's web UI:
-   Settings → API token → Generate. Copy the token.
+   Settings → Home Assistant → API token → Generate. Copy the token.
 2. In HA, add the integration. If your device is mDNS-discoverable
    (`heatsync.local`), HA will auto-discover it; otherwise enter the
    host (IP or `.local` name) and paste the token.
@@ -67,15 +67,22 @@ the shared poller — adding entities doesn't add HTTP load. Tunable in
 ## Diagnostics
 
 When filing a bug, click "Download diagnostics" on the HeatSync
-device card. You'll get a JSON blob with the device's full
-`/api/diagnose` snapshot + the coordinator's last-known state, with
-the bearer token redacted.
+device card. You'll get a JSON file with the device's `/api/diagnose`
+snapshot and the integration's last-known state. The token, host,
+WiFi network name, MAC address and postcode are redacted.
 
-## Quality scale
+## Changing the device's address
 
-Currently **Silver** (manifest declared). Climbing to Gold/Platinum
-needs: full test coverage, repair flows, multi-language translations,
-HA brand-assets submission. Tracked as roadmap items.
+If the device moves to a new IP address, open the integration's menu
+and choose **Reconfigure** to point Home Assistant at the new one.
+
+## Standards
+
+Requires Home Assistant 2025.2 or newer. The integration follows Home
+Assistant's integration quality rules: UI setup with discovery,
+re-authentication and reconfiguration, translated entity names and
+errors, diagnostics, and a test suite covering 99 % of the code. CI runs
+hassfest, the HACS validator, ruff, strict mypy and pytest on every push.
 
 ## License
 

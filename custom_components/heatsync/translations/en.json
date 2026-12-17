@@ -1,29 +1,247 @@
 {
   "config": {
+    "flow_title": "HeatSync ({host})",
     "step": {
       "user": {
         "title": "Connect to HeatSync",
-        "description": "{token_help}",
+        "description": "Enter the address of your HeatSync device and an API token from its dashboard.",
         "data": {
           "host": "Host",
           "token": "API token"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the device, for example heatsync.local.",
+          "token": "Generate one on the HeatSync dashboard under Settings → Home Assistant → API token."
         }
       },
       "reauth_confirm": {
         "title": "Re-authenticate HeatSync",
-        "description": "The token for {host} was rejected. Generate a new one in the device's Settings → API token and paste it below.",
+        "description": "The device at {host} rejected the API token. Generate a new one and paste it below.",
         "data": {
           "token": "API token"
+        },
+        "data_description": {
+          "token": "Generate one on the HeatSync dashboard under Settings → Home Assistant → API token."
+        }
+      },
+      "reconfigure": {
+        "title": "Reconfigure HeatSync",
+        "description": "Change the address Home Assistant uses to reach the device.",
+        "data": {
+          "host": "Host"
+        },
+        "data_description": {
+          "host": "Hostname or IP address of the device."
         }
       }
     },
     "error": {
-      "cannot_connect": "Could not reach the device. Check the host and that it's powered on.",
-      "invalid_auth": "The API token was rejected. Generate a new one in the device's Settings → API token."
+      "cannot_connect": "Could not reach the device. Check the address and that it is powered on.",
+      "invalid_auth": "The device rejected the API token."
     },
     "abort": {
       "already_configured": "This HeatSync device is already configured.",
-      "reauth_successful": "Re-authenticated successfully."
+      "reauth_successful": "Re-authenticated successfully.",
+      "reconfigure_successful": "Reconfigured successfully.",
+      "wrong_device": "That address belongs to a different HeatSync device."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "water_pump": {
+        "name": "Water pump"
+      },
+      "compressor": {
+        "name": "Compressor"
+      },
+      "fault": {
+        "name": "Fault"
+      }
+    },
+    "button": {
+      "heating_boost": {
+        "name": "Heating boost"
+      },
+      "dhw_boost": {
+        "name": "Hot water boost"
+      }
+    },
+    "climate": {
+      "heat_pump": {
+        "name": "Heat pump"
+      }
+    },
+    "number": {
+      "water_law_offset": {
+        "name": "Water-law offset"
+      }
+    },
+    "switch": {
+      "quiet_mode": {
+        "name": "Quiet mode"
+      },
+      "away": {
+        "name": "Away"
+      }
+    },
+    "water_heater": {
+      "hot_water": {
+        "name": "Hot water"
+      }
+    },
+    "sensor": {
+      "eva_in": {
+        "name": "Eva in"
+      },
+      "eva_out": {
+        "name": "Eva out"
+      },
+      "tank_temp": {
+        "name": "Tank temp"
+      },
+      "flow_actual": {
+        "name": "Flow actual"
+      },
+      "flow_target": {
+        "name": "Flow target"
+      },
+      "water_inlet": {
+        "name": "Water inlet"
+      },
+      "water_law_target": {
+        "name": "Water-law target"
+      },
+      "water_law_offset": {
+        "name": "Water-law offset"
+      },
+      "flow_rate": {
+        "name": "Flow rate"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "thermal_power": {
+        "name": "Thermal power"
+      },
+      "pump_pwm": {
+        "name": "Pump PWM"
+      },
+      "eev_indoor": {
+        "name": "EEV (indoor)"
+      },
+      "outdoor_temp": {
+        "name": "Outdoor temp"
+      },
+      "discharge_temp": {
+        "name": "Discharge temp"
+      },
+      "suction_temp": {
+        "name": "Suction temp"
+      },
+      "high_sat_temp": {
+        "name": "High sat temp"
+      },
+      "low_sat_temp": {
+        "name": "Low sat temp"
+      },
+      "power": {
+        "name": "Power"
+      },
+      "energy": {
+        "name": "Energy"
+      },
+      "current": {
+        "name": "Current"
+      },
+      "voltage": {
+        "name": "Voltage"
+      },
+      "compressor_freq": {
+        "name": "Compressor freq"
+      },
+      "compressor_freq_target": {
+        "name": "Compressor freq target"
+      },
+      "eev_outdoor": {
+        "name": "EEV (outdoor)"
+      },
+      "fan_rpm": {
+        "name": "Fan RPM"
+      },
+      "cycles_per_hour": {
+        "name": "Cycles per hour"
+      },
+      "error_code": {
+        "name": "Error code"
+      },
+      "chip_temp": {
+        "name": "Chip temperature"
+      },
+      "wifi_signal": {
+        "name": "WiFi signal"
+      },
+      "wifi_rssi": {
+        "name": "WiFi RSSI"
+      },
+      "heap_free": {
+        "name": "Heap free"
+      },
+      "heap_largest": {
+        "name": "Heap largest block"
+      },
+      "uptime": {
+        "name": "Uptime"
+      },
+      "energy_today": {
+        "name": "Energy today"
+      },
+      "energy_today_heating": {
+        "name": "Energy today (heating)"
+      },
+      "energy_today_dhw": {
+        "name": "Energy today (hot water)"
+      },
+      "energy_today_defrost": {
+        "name": "Energy today (defrost)"
+      },
+      "energy_today_standby": {
+        "name": "Energy today (standby)"
+      },
+      "cost_today": {
+        "name": "Cost today"
+      },
+      "tariff_rate": {
+        "name": "Tariff rate"
+      },
+      "tariff_bucket": {
+        "name": "Tariff bucket"
+      },
+      "carbon_intensity": {
+        "name": "Carbon intensity"
+      },
+      "energy_yesterday": {
+        "name": "Energy yesterday"
+      },
+      "energy_yesterday_thermal": {
+        "name": "Energy yesterday (thermal)"
+      },
+      "cop_yesterday": {
+        "name": "COP yesterday"
+      },
+      "outdoor_temp_yesterday": {
+        "name": "Outdoor temp yesterday (avg)"
+      }
+    }
+  },
+  "exceptions": {
+    "auth_failed": {
+      "message": "The device rejected the API token. Re-authenticate the integration."
+    },
+    "command_refused": {
+      "message": "The device refused the command: {error}"
+    },
+    "cannot_connect": {
+      "message": "Could not reach the device: {error}"
     }
   }
 }

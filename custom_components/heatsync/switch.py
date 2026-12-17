@@ -1,82 +1,67 @@
-"""Switch platform — quiet mode, away."""
+"""Switches: quiet mode and away."""
 from __future__ import annotations
 
 from typing import Any
 
 from homeassistant.components.switch import SwitchEntity
-from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.entity_platform import AddEntitiesCallback
+from homeassistant.helpers.entity_platform import AddConfigEntryEntitiesCallback
 
-from .coordinator import HeatSyncCoordinator
+from .coordinator import HeatSyncConfigEntry, HeatSyncCoordinator
 from .entity import HeatSyncEntity
+
+PARALLEL_UPDATES = 1
 
 
 async def async_setup_entry(
     hass: HomeAssistant,
-    entry: ConfigEntry,
-    async_add_entities: AddEntitiesCallback,
+    entry: HeatSyncConfigEntry,
+    async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
-    coordinator: HeatSyncCoordinator = entry.runtime_data
-    indoor = next((a for a, d in coordinator.data.items() if d.get("type") == "indoor"), None)
-    if indoor:
-        async_add_entities([
-            QuietModeSwitch(coordinator, indoor),
-            AwaySwitch(coordinator, indoor),
-        ])
+    coordinator = entry.runtime_data
+    if indoor := coordinator.first_address("indoor"):
+        async_add_entities([QuietModeSwitch(coordinator, indoor), AwaySwitch(coordinator, indoor)])
 
 
 class QuietModeSwitch(HeatSyncEntity, SwitchEntity):
-    _attr_name = "Quiet mode"
-    _attr_icon = "mdi:volume-off"
+    """Caps the compressor's speed for less noise, at the cost of capacity."""
+
+    _attr_translation_key = "quiet_mode"
 
     def __init__(self, coordinator: HeatSyncCoordinator, address: str) -> None:
-        super().__init__(coordinator, address)
-        self._attr_unique_id = f"{coordinator.entry.unique_id}_{address}_quiet_mode"
+        super().__init__(coordinator, address, "quiet_mode")
 
     @property
     def is_on(self) -> bool | None:
-        v = self.device.get("quietMode")
-        return bool(v) if v is not None else None
+        value = self.device.get("quietMode")
+        return bool(value) if value is not None else None
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        # TODO: device's POST endpoint for quiet_mode lives on MQTT only
-        # at the moment — added as an HTTP endpoint in a follow-up.
-        # For now: write via the device's MQTT topic if a broker is
-        # present. As a placeholder, this raises NotImplementedError so
-        # the UI shows the failure clearly rather than silently failing.
-        raise NotImplementedError(
-            "Quiet mode write needs the firmware's /api/control/quiet-mode "
-            "HTTP endpoint (firmware MQTT-only currently).",
-        )
+        await self._async_command(self.coordinator.client.set_quiet_mode(True))
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        raise NotImplementedError(
-            "Quiet mode write needs the firmware's /api/control/quiet-mode "
-            "HTTP endpoint (firmware MQTT-only currently).",
-        )
+        await self._async_command(self.coordinator.client.set_quiet_mode(False))
 
 
 class AwaySwitch(HeatSyncEntity, SwitchEntity):
-    _attr_name = "Away"
-    _attr_icon = "mdi:home-export-outline"
+    """Drops the heating target by the device's configured setback."""
+
+    _attr_translation_key = "away"
 
     def __init__(self, coordinator: HeatSyncCoordinator, address: str) -> None:
-        super().__init__(coordinator, address)
-        self._attr_unique_id = f"{coordinator.entry.unique_id}_{address}_away"
+        super().__init__(coordinator, address, "away")
 
     @property
     def is_on(self) -> bool | None:
-        # The "away" state isn't broadcast from the bus — it's tracked
-        # in the device's app config and surfaced via /api/cost/status
-        # or similar. We optimistically read it from /api/live if present.
-        v = self.device.get("awayActive")
-        return bool(v) if v is not None else None
+        return self.coordinator.extras_data.get("away")
 
     async def async_turn_on(self, **kwargs: Any) -> None:
-        await self.coordinator.client.set_away(True)
-        await self.coordinator.async_request_refresh()
+        await self._set(True)
 
     async def async_turn_off(self, **kwargs: Any) -> None:
-        await self.coordinator.client.set_away(False)
-        await self.coordinator.async_request_refresh()
+        await self._set(False)
+
+    async def _set(self, on: bool) -> None:
+        await self._async_command(self.coordinator.client.set_away(on))
+        self.coordinator.set_away(on)
+        self.async_write_ha_state()

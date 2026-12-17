@@ -3,6 +3,7 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   lint-and-test:
@@ -11,13 +12,13 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
+          python-version: "3.13"
           cache: pip
-      - name: Install deps
-        run: pip install -e ".[dev]"
-      - name: Ruff (lint)
+      - name: Install dependencies
+        run: pip install pytest-homeassistant-custom-component pytest-cov mypy ruff
+      - name: Ruff
         run: ruff check custom_components tests
-      - name: Mypy (types)
+      - name: Mypy
         run: mypy custom_components
       - name: Pytest
-        run: pytest -v
+        run: pytest

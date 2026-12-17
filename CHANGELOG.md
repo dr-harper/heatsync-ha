@@ -4,6 +4,39 @@ All notable changes to the HeatSync Home Assistant integration are
 recorded here. Format follows [Keep a Changelog](https://keepachangelog.com/);
 versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.3.0] — 17th December 2026
+
+Needs Home Assistant 2025.2 or newer. Entity IDs and history carry over.
+
+### Fixes
+
+- **Quiet mode works.** The switch used to fail on every press; it now
+  uses the firmware's `/api/control/quiet-mode` endpoint.
+- **Away shows its state.** It read a field `/api/live` never sends, so it
+  stayed unknown; it now reads `/api/config`.
+- **No repeat discovery prompts.** A device already set up was offered
+  again whenever Home Assistant saw it on the network.
+- **Yesterday sensors available straight after a reboot.** They stayed
+  unavailable for the first hour after the Home Assistant host booted.
+- **Clear errors on failed commands.** A refused command (for example with
+  bus writes turned off in HeatSync) now says why, instead of a stack trace.
+- **Cost today** uses the state class Home Assistant expects for money, and
+  the yesterday energy sensors no longer log a state-class warning.
+
+### Features
+
+- **Reconfigure** — change the device's address from the integration's menu
+  instead of removing and re-adding it.
+- New entries are identified by the device's MAC address.
+- Fault binary sensor and error-code sensor carry the fault's description.
+- Firmware version shows on the device page.
+
+### Internal
+
+- Entity names, icons and error messages come from translation files.
+- Test suite covers 99 % of the integration; CI runs hassfest, the HACS
+  check, ruff, strict mypy and pytest on every push.
+
 ## [0.2.0] — 25th May 2026
 
 ### Features

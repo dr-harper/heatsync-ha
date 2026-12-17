@@ -1,0 +1,81 @@
+{
+  "entity": {
+    "button": {
+      "heating_boost": {
+        "default": "mdi:fire-circle"
+      },
+      "dhw_boost": {
+        "default": "mdi:water-boiler"
+      }
+    },
+    "number": {
+      "water_law_offset": {
+        "default": "mdi:tune-vertical"
+      }
+    },
+    "switch": {
+      "quiet_mode": {
+        "default": "mdi:volume-off",
+        "state": {
+          "off": "mdi:volume-high"
+        }
+      },
+      "away": {
+        "default": "mdi:home-export-outline",
+        "state": {
+          "off": "mdi:home"
+        }
+      }
+    },
+    "sensor": {
+      "chip_temp": {
+        "default": "mdi:thermometer-chevron-up"
+      },
+      "wifi_signal": {
+        "default": "mdi:wifi"
+      },
+      "heap_free": {
+        "default": "mdi:memory"
+      },
+      "heap_largest": {
+        "default": "mdi:memory"
+      },
+      "uptime": {
+        "default": "mdi:clock-outline"
+      },
+      "energy_today_heating": {
+        "default": "mdi:radiator"
+      },
+      "energy_today_dhw": {
+        "default": "mdi:water-boiler"
+      },
+      "energy_today_defrost": {
+        "default": "mdi:snowflake-melt"
+      },
+      "energy_today_standby": {
+        "default": "mdi:power-sleep"
+      },
+      "cost_today": {
+        "default": "mdi:cash"
+      },
+      "tariff_rate": {
+        "default": "mdi:cash-clock"
+      },
+      "tariff_bucket": {
+        "default": "mdi:tag-outline"
+      },
+      "carbon_intensity": {
+        "default": "mdi:molecule-co2"
+      },
+      "energy_yesterday_thermal": {
+        "default": "mdi:fire"
+      },
+      "cop_yesterday": {
+        "default": "mdi:heat-pump"
+      },
+      "error_code": {
+        "default": "mdi:alert-circle-outline"
+      }
+    }
+  }
+}
