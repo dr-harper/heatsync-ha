@@ -1,8 +1,8 @@
 [project]
 name = "heatsync-ha"
-version = "0.1.0"
+version = "0.3.0"
 description = "Home Assistant custom integration for the HeatSync Samsung NASA controller"
-requires-python = ">=3.12"
+requires-python = ">=3.13"
 authors = [
     { name = "Michael", email = "michael@heatgeek.com" },
 ]
@@ -11,17 +11,15 @@ readme = "README.md"
 
 [project.optional-dependencies]
 dev = [
-    "homeassistant>=2024.10.0",
-    "pytest>=8",
-    "pytest-asyncio>=0.23",
-    "pytest-homeassistant-custom-component>=0.13",
-    "mypy>=1.10",
-    "ruff>=0.6",
+    "pytest-homeassistant-custom-component>=0.13.300",
+    "pytest-cov>=6",
+    "mypy>=1.15",
+    "ruff>=0.9",
 ]
 
 [tool.ruff]
 line-length = 100
-target-version = "py312"
+target-version = "py313"
 
 [tool.ruff.lint]
 select = [
@@ -33,11 +31,12 @@ select = [
     "RUF",              # ruff-specific
 ]
 ignore = [
-    "E501",  # line length — ruff format handles this
+    "E501",    # line length — ruff format handles this
+    "RUF012",  # HA's _attr_* class attributes are lists by convention
 ]
 
 [tool.mypy]
-python_version = "3.12"
+python_version = "3.13"
 strict = true
 warn_unused_ignores = true
 disallow_untyped_defs = true
@@ -51,3 +50,4 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 asyncio_mode = "auto"
 testpaths = ["tests"]
+addopts = "--cov=custom_components.heatsync --cov-report=term-missing --cov-fail-under=95"
